@@ -81,6 +81,10 @@ pub fn run(cmd: DevCommand) -> anyhow::Result<()> {
     let pnpm = util::resolve_pnpm();
     info!("Using pnpm = {}", pnpm);
 
+    // Resolve Dioxus CLI (dx)
+    let dx = util::resolve_dx();
+    info!("Using dx = {}", dx);
+
     // Graceful shutdown stuff
     let shutdown_state = Arc::new(Mutex::new(ShutdownState::default()));
     {
@@ -124,6 +128,7 @@ pub fn run(cmd: DevCommand) -> anyhow::Result<()> {
     // Then start the playground server.
     let playground_child = start_playground(
         &cmd,
+        &dx,
         playground_crate,
         playground_example,
         webui_port,
@@ -189,6 +194,7 @@ fn check_exit_status(shutdown_state: &Arc<Mutex<ShutdownState>>) -> bool {
 
 fn start_playground(
     cmd: &DevCommand,
+    dx: &str,
     playground_crate: &str,
     playground_example: &str,
     webui_port: Option<u16>,
@@ -197,13 +203,13 @@ fn start_playground(
     let mut playground_cmd;
     if cmd.watch {
         playground_cmd = Command::new(CARGO);
-        playground_cmd.args(["watch", "-i", "xtask", "-i", "tools", "--", "dx"]);
+        playground_cmd.args(["watch", "-i", "xtask", "-i", "tools", "--", dx]);
     } else {
-        playground_cmd = Command::new("dx");
+        playground_cmd = Command::new(dx);
     }
     playground_cmd.args([
         "serve",
-        "--hotpatch",
+        "--hot-patch",
         "-p",
         playground_crate,
         "--example",

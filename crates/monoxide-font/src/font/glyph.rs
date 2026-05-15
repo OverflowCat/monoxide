@@ -36,7 +36,7 @@ pub use self::{
     e::e,
     f::f,
     g::g,
-    h::h,
+    h::{h, h_cap},
     i::i,
     j::{j, j_cap},
     k::k,

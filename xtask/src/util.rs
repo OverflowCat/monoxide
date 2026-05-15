@@ -11,6 +11,24 @@ pub fn resolve_pnpm() -> String {
     std::env::var("PNPM").unwrap_or_else(|_| if cfg!(windows) { "pnpm.cmd" } else { "pnpm" }.into())
 }
 
+pub fn resolve_dx() -> String {
+    // Try to use the DX environment variable first
+    if let Ok(dx) = std::env::var("DX") {
+        return dx;
+    }
+
+    // Try to find dx in cargo's bin directory (preferred for Dioxus CLI)
+    if let Some(home) = std::env::var_os("HOME") {
+        let cargo_dx = PathBuf::from(home).join(".cargo/bin/dx");
+        if cargo_dx.exists() {
+            return cargo_dx.to_string_lossy().into_owned();
+        }
+    }
+
+    // Fall back to PATH (might be Deno's dx)
+    if cfg!(windows) { "dx.exe" } else { "dx" }.into()
+}
+
 pub fn playground_webui_dir() -> PathBuf {
     workspace_root().join("tools/playground")
 }

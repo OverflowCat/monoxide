@@ -48,6 +48,7 @@ pub fn make_font() -> Result<FontContext, ()> {
         ('f', glyph::f(&cx)),
         ('g', glyph::g(&cx)),
         ('h', glyph::h(&cx)),
+        ('H', glyph::h_cap(&cx)),
         ('i', glyph::i(&cx)),
         ('J', glyph::j_cap(&cx)),
         ('j', glyph::j(&cx)),
